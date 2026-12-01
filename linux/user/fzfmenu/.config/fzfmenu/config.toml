@@ -4,7 +4,6 @@ description = "Launch applications based on your desktop environment."
 prefix = ""
 picker = 'python3 "$HOME/.config/fzfmenu/plugins/app_launcher.py"'
 format = "{name}"
-preview = '''printf '%s' "$FZFMENU_ITEM" | jq -r '.path' '''
 runner = '''dex "$(printf '%s' "$FZFMENU_ITEM" | jq -er '.path')"'''
 background = true
 
