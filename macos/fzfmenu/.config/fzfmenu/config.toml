@@ -2,38 +2,43 @@
 name = "app_launcher"
 description = "Launch applications"
 prefix = ""
-picker = "fd -d2 -L '\\.app$' /Applications $HOME/Applications /System/Applications -x echo {/} | cut -d '.' -f1"
-runner = "open -na '{}'"
+picker = '''for root in /Applications "$HOME/Applications" /System/Applications; do [ ! -d "$root" ] || fd -0 -d2 -L -t d -e app . "$root"; done | jq -Rsc '[splits("\u0000") | select(length > 0) | rtrimstr("/") | {name: (split("/")[-1] | .[:-4]), path: .}]' '''
+runner = '''open -na "$(printf '%s' "$FZFMENU_ITEM" | jq -er '.path')"'''
+format = "{name}"
 background = true
 
 [[plugins]]
 name = "plugins-list"
 description = "list all plugins"
 prefix = "ls "
-picker = "fzfmenu -l"
-runner = "echo '{}'"
+picker = '''NO_COLOR=1 fzfmenu --list-plugins | jq -Rsc '[splits("\n") | select(length > 0) | capture("^(?<name>\\S+)\\s+`(?<prefix>[^`]*)`\\s*(?<description>.*)$")]' '''
+runner = 'printf "%s\n" "$FZFMENU_ITEM"'
+format = "{name}  `{prefix}`  {description}"
 
 [[plugins]]
 name = "focus"
 description = "focus specific window"
 prefix = "f "
-picker = "hs $HOME/.config/fzfmenu/plugins/focus/picker.lua"
-runner = "hs $HOME/.config/fzfmenu/plugins/focus/runner.lua '{}'"
+picker = 'hs -q "$HOME/.config/fzfmenu/plugins/focus/picker.lua"'
+runner = 'hs -q "$HOME/.config/fzfmenu/plugins/focus/runner.lua" "$FZFMENU_ITEM"'
+format = "{app}  {title}"
 background = true
 
 [[plugins]]
 name = "brotab"
 description = "Activate tab using brotab"
 prefix = "b "
-picker = "python3 ~/.config/fzfmenu/plugins/brotab/brotab.py picker"
-runner = "python3 ~/.config/fzfmenu/plugins/brotab/brotab.py runner"
+picker = '''brotab list | jq -Rsc '[splits("\n") | select(length > 0) | split("\t") | {id: .[0], title: .[1], url: (.[2:] | join("\t"))}]' '''
+runner = '''brotab activate --focused "$(printf '%s' "$FZFMENU_ITEM" | jq -er '.id')" && hs -q "$HOME/.config/fzfmenu/plugins/brotab/focus.lua" "$FZFMENU_ITEM"'''
+format = "{title}"
 background = true
 
 [[plugins]]
 name = "killer"
 description = "Find and terminate running processes."
 prefix = "kl "
-picker = 'pgrep -li "$FZFMENU_INPUT"'
-runner = 'echo "$FZFMENU_OUTPUT" | cut -d " " -f1 | xargs kill -9'
+picker = '''output=$(pgrep -li -- "${FZFMENU_QUERY:-.}"); status=$?; [ "$status" -le 1 ] || exit "$status"; printf '%s' "$output" | jq -Rsc '[splits("\n") | select(length > 0) | capture("^(?<pid>[0-9]+) +(?<name>.*)$") | .pid |= tonumber]' '''
+runner = '''kill -9 -- "$(printf '%s' "$FZFMENU_ITEM" | jq -er '.pid | select(type == "number" and . > 0 and . == floor)')"'''
+format = "{pid}  {name}"
 dynamic = true
 background = true

@@ -1,5 +1,6 @@
 vim.api.nvim_create_autocmd("BufReadCmd", {
-  pattern = { "*.png", "*.jpg", "*.jpeg", "*.pdf", "*.gif", "*.bmp", "*.exr", "*.hdf5", "*.obj" },
+  -- snacks.image handles pdf/bmp; keep only formats it does not take over.
+  pattern = { "*.hdf5", "*.obj" },
   callback = function(args)
     local bufnr = args.buf
 

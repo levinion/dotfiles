@@ -9,7 +9,7 @@ wf:subscribe(hs.window.filter.windowCreated, function(win)
   if win:role() ~= "AXWindow" then return end
   if win.isStandard and not win:isStandard() then return end
 
-  if app and app:name() == "Alacritty" and win:title() == "fzfmenu" then
+  if app and app:name() == "Gritty" and win:title() == "fzfmenu" then
     win:moveToUnit({ 0.2, 0.2, 0.6, 0.6 })
     return
   end

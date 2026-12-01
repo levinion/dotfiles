@@ -1,0 +1,34 @@
+# Gritty Terminal Configuration
+
+[main]
+shell = "/bin/zsh -l"
+term = "xterm-256color"
+title = "Gritty"
+# foot-compatible clipboard security policy:
+# disabled | copy-only (default) | paste-only | enabled
+osc52 = "copy-only"
+
+[font]
+family = "JetBrainsMono Nerd Font"
+size = 18
+dpi = 72                           # 72 on macOS to match CoreText / Alacritty point scale; 96 on Linux
+antialias = "grayscale"            # grayscale | subpixel | none
+
+[cursor]
+style = "block"   # block | beam | underline
+blink = false
+color = "#ffffff"
+
+[colors]
+alpha = 0.8
+
+[window]
+# full | none | transparent | buttonless
+decorations = "buttonless"
+padding = 8
+
+[platform.macos]
+font = { dpi = 72 }
+
+[platform.linux]
+font = { dpi = 96 }

@@ -11,7 +11,7 @@ vim.api.nvim_create_autocmd({ "FileType", "BufWinEnter" }, {
     -- Reapply window-local folding when switching buffers or opening a split.
     vim.wo.foldmethod = "manual"
     vim.wo.foldexpr = "0"
-    if vim.bo[ev.buf].buftype ~= "" or vim.b[ev.buf].bigfile then
+    if vim.bo[ev.buf].buftype ~= "" or vim.bo[ev.buf].filetype == "bigfile" or vim.b[ev.buf].bigfile then
       pcall(vim.treesitter.stop, ev.buf)
       return
     end

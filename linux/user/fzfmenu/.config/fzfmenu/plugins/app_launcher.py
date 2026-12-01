@@ -1,60 +1,28 @@
-import subprocess
+import configparser
+import json
 import os
+import subprocess
 import sys
+from pathlib import Path
 
-
-def no_display_is_true(path: str):
-    with open(path, "r") as f:
-        for line in f.readlines():
-            if line.startswith("NoDisplay=true"):
-                return True
-    return False
-
-
-def get_name_by_path(path: str):
-    with open(path, "r") as f:
-        for line in f.readlines():
-            if line.startswith("Name="):
-                return line.removeprefix("Name=").strip()
-
-
-def open_application_picker_by_path(path: str, d: set[str]):
-    output = subprocess.check_output(
-        f"fd -a .desktop {path}", shell=True, text=True
-    ).strip()
-    for path in output.splitlines():
-        if no_display_is_true(path):
+roots = [Path.home() / "Desktop", Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "applications"]
+roots.extend(Path(root) / "applications" for root in os.environ.get("XDG_DATA_DIRS", "/usr/local/share:/usr/share").split(":"))
+items = []
+names = set()
+for root in filter(Path.is_dir, roots):
+    output = subprocess.check_output(["fd", "-a", "-0", "-e", "desktop", ".", str(root)], text=True)
+    for path in filter(None, output.split("\0")):
+        entry = configparser.ConfigParser(interpolation=None, strict=False)
+        try:
+            entry.read(path, encoding="utf-8")
+            desktop = entry["Desktop Entry"]
+        except (OSError, UnicodeError, configparser.Error, KeyError) as error:
+            print(f"{path}: {error}", file=sys.stderr)
             continue
-        name = get_name_by_path(path)
-        if name is not None:
-            if name in d:
-                continue
-            print(name + " " + path)
-            d.add(name)
-
-
-def picker():
-    d: set[str] = set()
-    open_application_picker_by_path(os.path.expanduser("~/Desktop/"), d)
-    open_application_picker_by_path(
-        os.path.expanduser("~/.local/share/applications/"), d
-    )
-    open_application_picker_by_path("/usr/share/applications/", d)
-
-
-def runner(output: str):
-    desktop = output.split(" ")[-1]
-    if os.path.exists(desktop):
-        subprocess.call(["dex", desktop])
-
-
-def main():
-    match sys.argv[1]:
-        case "picker":
-            picker()
-        case "runner":
-            runner(os.environ["FZFMENU_OUTPUT"])
-
-
-if __name__ == "__main__":
-    main()
+        if desktop.get("NoDisplay", "false").lower() == "true" or desktop.get("Hidden", "false").lower() == "true":
+            continue
+        name = desktop.get("Name")
+        if name and name not in names:
+            items.append({"name": name, "path": path})
+            names.add(name)
+print(json.dumps(items, ensure_ascii=False))
