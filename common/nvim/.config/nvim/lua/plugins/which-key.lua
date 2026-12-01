@@ -9,12 +9,14 @@ require("which-key").setup({
 		{
 			mode = { "n", "v" },
 			{ "<leader><tab>", group = "tabs" },
+			{ "<leader>a", group = "ai" },
 			{ "<leader>c", group = "code" },
 			{ "<leader>d", group = "debug" },
 			{ "<leader>dp", group = "profiler" },
 			{ "<leader>f", group = "file/find" },
 			{ "<leader>g", group = "git" },
 			{ "<leader>gh", group = "hunks" },
+			{ "<leader>i", group = "image" },
 			{ "<leader>q", group = "quit/session" },
 			{ "<leader>s", group = "search" },
 			{ "<leader>u", group = "ui", icon = { icon = "󰙵 ", color = "cyan" } },
@@ -23,7 +25,7 @@ require("which-key").setup({
 			{ "]", group = "next" },
 			{ "g", group = "goto" },
 			{ "gs", group = "surround" },
-			{ "z", group = "fold" },
+
 			{ "<leader>b", group = "buffer" },
 			{ "<leader>w", group = "windows" },
 			{ "<leader>p", group = "pack" },

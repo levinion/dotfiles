@@ -92,3 +92,7 @@ zsh-add-path ~/.yarn/bin
 zsh-add-path ~/.nix-profile/
 zsh-add-path /usr/share/ura/bin
 zsh-add-path /opt/shader-slang-bin/bin
+
+# Added by OrbStack: command-line tools and integration
+# This won't be added again if you remove it.
+source ~/.orbstack/shell/init.zsh 2>/dev/null || :

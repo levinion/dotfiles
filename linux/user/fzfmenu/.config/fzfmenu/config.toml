@@ -2,16 +2,20 @@
 name = "app_launcher"
 description = "Launch applications based on your desktop environment."
 prefix = ""
-picker = "python ~/.config/fzfmenu/plugins/app_launcher.py picker"
-runner = "python ~/.config/fzfmenu/plugins/app_launcher.py runner"
+picker = 'python3 "$HOME/.config/fzfmenu/plugins/app_launcher.py"'
+format = "{name}"
+preview = '''printf '%s' "$FZFMENU_ITEM" | jq -r '.path' '''
+runner = '''dex "$(printf '%s' "$FZFMENU_ITEM" | jq -er '.path')"'''
 background = true
 
 [[plugins]]
 name = "killer"
 description = "Find and terminate running processes."
 prefix = "kl "
-picker = 'pgrep -fa "$FZFMENU_INPUT"'
-runner = 'echo "$FZFMENU_OUTPUT" | cut -d " " -f1 | xargs kill -9'
+picker = '''pgrep -fa -- "${FZFMENU_QUERY:-.}" | jq -Rsc '[splits("\n") | select(length > 0) | capture("^(?<pid>[0-9]+) +(?<command>.*)$") | .pid |= tonumber]' '''
+format = "{pid}  {command}"
+preview = '''[ -z "$FZFMENU_ITEM" ] || ps -p "$(printf '%s' "$FZFMENU_ITEM" | jq -er '.pid')" -o pid,ppid,%cpu,%mem,args'''
+runner = '''kill -9 -- "$(printf '%s' "$FZFMENU_ITEM" | jq -er '.pid | select(type == "number" and . > 0 and . == floor)')"'''
 dynamic = true
 background = true
 
@@ -19,88 +23,100 @@ background = true
 name = "ura-jumper"
 description = "Jump to any windows (only works on Ura WM)."
 prefix = "f "
-picker = "python ~/.config/fzfmenu/plugins/ura-jumper.py picker"
-runner = "python ~/.config/fzfmenu/plugins/ura-jumper.py runner"
+picker = "ura-cmd show-windows"
+format = "{app_id}  {title}  {tags}"
+runner = '''ura-shell -c "$(printf '%s' "$FZFMENU_ITEM" | jq -r '"ura.class.UraWindow:new(\(.id | tonumber)):activate()"')"'''
 background = true
 
 [[plugins]]
 name = "ura-move"
-description = "move any windows to current workspace (only works on Ura WM)."
+description = "Move any windows to the current workspace (only works on Ura WM)."
 prefix = "m "
-picker = "python ~/.config/fzfmenu/plugins/ura-move.py picker"
-runner = "python ~/.config/fzfmenu/plugins/ura-move.py runner"
+picker = '''tags=$(ura-shell -c 'print(ura.api.to_json(ura.class.UraOutput:current():tags()))') && ura-cmd show-windows | jq --argjson tags "$tags" '[.[] | select(.tags != $tags)]' '''
+format = "{app_id}  {title}  {tags}"
+runner = '''ura-shell -c "$(printf '%s' "$FZFMENU_ITEM" | jq -r '"ura.class.UraWindow:new(\(.id | tonumber)):set_tags(ura.class.UraOutput:current():tags())"')"'''
 multiple = true
 background = true
 
 [[plugins]]
 name = "ura-tag"
-description = "Enable or create new tags"
+description = "Enable or create new tags."
 prefix = "t "
-picker = "python ~/.config/fzfmenu/plugins/ura-tag.py picker"
-runner = "python ~/.config/fzfmenu/plugins/ura-tag.py runner"
+picker = '''ura-cmd show-windows | jq --arg tag "$FZFMENU_QUERY" '([.[].tags[]] + [$tag]) | unique | map({tag: .})' '''
+format = "{tag}"
+runner = '''ura-shell -c "$(printf '%s' "$FZFMENU_ITEM" | jq -r '.tag | if test(":[0-9]+$") then . else . + ":1" end | @uri | [scan("%[0-9A-Fa-f]{2}|.") | if startswith("%") then "0x" + .[1:] else (explode[0] | tostring) end] | join(",") | "ura.class.UraOutput:current():set_tags({string.char(\(.))})"')"'''
 dynamic = true
 background = true
 
 [[plugins]]
 name = "brotab"
-description = "Activate tab using brotab"
+description = "Activate a tab using brotab."
 prefix = "b "
-picker = "python ~/.config/fzfmenu/plugins/brotab.py picker"
-runner = "python ~/.config/fzfmenu/plugins/brotab.py runner"
+picker = '''brotab list | jq -Rsc '[splits("\n") | select(length > 0) | split("\t") | {id: .[0], title: .[1], url: .[2]}]' '''
+format = "{title}"
+preview = '''printf '%s' "$FZFMENU_ITEM" | jq -r '.url' '''
+runner = '''brotab activate "$(printf '%s' "$FZFMENU_ITEM" | jq -er '.id')" --focused'''
 background = true
 
 [[plugins]]
 name = "history"
 description = "Search and reuse past shell commands."
 prefix = "hs "
-picker = 'atuin search --cmd-only "$FZFMENU_INPUT"'
-runner = "setsid $FZFMENU_OUTPUT && echo press any key to continue && read"
+picker = '''atuin search --cmd-only -- "$FZFMENU_QUERY" | jq -Rsc '[splits("\n") | select(length > 0) | {command: .}]' '''
+format = "{command}"
+runner = '''setsid sh -c "$(printf '%s' "$FZFMENU_ITEM" | jq -er '.command')" && printf '\nPress Enter to continue\n' && read -r _'''
 dynamic = true
 
 [[plugins]]
 name = "sink"
-description = "Switch default pipewire sink."
+description = "Switch the default PipeWire sink."
 prefix = "sk "
-picker = "python ~/.config/fzfmenu/plugins/sink.py picker"
-runner = "python ~/.config/fzfmenu/plugins/sink.py runner"
+picker = '''pw-dump | jq '[.[] | select(.info.props["media.class"] == "Audio/Sink") | {id, name: .info.props["node.description"]} | select(.name != null)]' '''
+format = "{id}  {name}"
+runner = '''notify-send "$(printf '%s' "$FZFMENU_ITEM" | jq -r '.name | "Active: `\(.)`"')"; wpctl set-default "$(printf '%s' "$FZFMENU_ITEM" | jq -er '.id')"'''
 background = true
 
 [[plugins]]
 name = "mpris"
-description = "control play/pause with playerctl."
+description = "Control media playback with playerctl."
 prefix = "mp "
-picker = "python ~/.config/fzfmenu/plugins/mpris.py picker"
-runner = "python ~/.config/fzfmenu/plugins/mpris.py runner"
+picker = '''playerctl -l | jq -Rsc '[splits("\n") | select(length > 0)] + ["all"] | [.[] as $player | ["play-pause", "next", "previous", "pause", "play"][] | {action: ., player: $player}]' '''
+format = "{action}  {player}"
+runner = '''player=$(printf '%s' "$FZFMENU_ITEM" | jq -er '.player'); action=$(printf '%s' "$FZFMENU_ITEM" | jq -er '.action'); if [ "$player" = all ]; then playerctl -a "$action"; else playerctl -p "$player" "$action"; fi'''
 background = true
 
 [[plugins]]
 name = "sing-box"
-description = "manage sing-box user service."
+description = "Manage the sing-box user service."
 prefix = "sb "
-picker = "python ~/.config/fzfmenu/plugins/sing-box.py picker"
-runner = "python ~/.config/fzfmenu/plugins/sing-box.py runner"
+picker = '''jq -nc '["start", "restart", "stop"] | map({action: .})' '''
+format = "{action}"
+runner = '''action=$(printf '%s' "$FZFMENU_ITEM" | jq -er '.action'); notify-send fzfmenu "systemctl --user $action sing-box.service"; systemctl --user "$action" sing-box.service'''
 preview = "systemctl --user status sing-box.service"
 background = true
 
 [[plugins]]
 name = "clipboard-copy"
-description = "copy to clipboard"
+description = "Copy the query to the clipboard."
 prefix = "cc "
-picker = "echo $FZFMENU_INPUT"
-runner = "echo -n $FZFMENU_OUTPUT | wl-copy"
+picker = '''jq -nc --arg text "$FZFMENU_QUERY" '[{text: $text}]' '''
+format = "{text}"
+runner = '''printf '%s' "$FZFMENU_ITEM" | jq -jr '.text' | wl-copy'''
 background = true
 dynamic = true
 
 [[plugins]]
 name = "clipboard"
-description = "clipboard manager"
+description = "Browse clipboard history."
 prefix = "cp "
-picker = "cliphist list"
-runner = 'echo -n "$FZFMENU_OUTPUT" | cliphist decode | wl-copy'
+picker = '''cliphist list | jq -Rsc '[splits("\n") | select(length > 0) | . as $entry | capture("^(?<id>[0-9]+)\t(?<text>.*)$") | .id |= tonumber | . + {entry: $entry}]' '''
+format = "{text}"
+runner = '''printf '%s' "$FZFMENU_ITEM" | jq -jr '.entry' | cliphist decode | wl-copy'''
 background = true
 
 [[plugins]]
 name = "plugins-list"
-description = "list all plugins"
+description = "List all plugins."
 prefix = "ls "
-picker = "fzfmenu -l"
+picker = '''fzfmenu -l | jq -Rsc '[splits("\n") | select(length > 0) | capture("^(?<name>\\S+)\\s+`(?<prefix>[^`]*)`\\s*(?<description>.*)$")]' '''
+format = "{name}  `{prefix}`  {description}"

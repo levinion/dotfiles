@@ -7,6 +7,9 @@ vim.g.maplocalleader = "\\"
 -- blink.pairs provides bracket matching; avoid the duplicate builtin matcher.
 vim.g.loaded_matchparen = 1
 
+-- Disable Neovim 0.13's built-in directory browser.
+vim.g.loaded_nvim_dir_plugin = 1
+
 vim.o.termguicolors = true
 
 local opt = vim.opt
@@ -27,7 +30,7 @@ opt.undofile = true       -- use undo file to save undo history
 opt.undolevels = 10000    -- set undo level to a big value
 opt.signcolumn = "yes"    -- always open signcolumn
 opt.showmode = false      -- don't show mode, since lualine already does that
-opt.smoothscroll = true
+opt.smoothscroll = false  -- snacks.scroll handles smooth scrolling
 opt.list = true
 opt.listchars = {
   tab = "▏ ",
@@ -38,7 +41,7 @@ opt.listchars = {
   precedes = "←",
   nbsp = "␣",
 }
-opt.foldlevel = 99 -- keep folds open by default
+opt.foldlevel = 99        -- keep folds open by default
 opt.foldmethod = "manual" -- Treesitter enables expression folding only where supported.
 opt.foldtext = ""
 

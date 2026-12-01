@@ -5,7 +5,7 @@ end)
 
 -- launch terminal
 hs.hotkey.bind({ "ctrl", "cmd", "alt" }, "t", function()
-  hs.execute("open -na Alacritty --args -e tmux", true)
+  hs.execute("open -na gritty --args -e tmux", true)
 end)
 
 -- launch firefox
@@ -15,12 +15,12 @@ end)
 
 -- launch yazi
 hs.hotkey.bind({ "ctrl", "cmd", "alt" }, "e", function()
-  hs.execute("open -na Alacritty --args -T yazi -e yazi $HOME", true)
+  hs.execute("open -na gritty --args -T yazi -e yazi $HOME", true)
 end)
 
 -- launch fzfmenu
 hs.hotkey.bind({ "cmd" }, "space", function()
-  hs.execute("open -na Alacritty --args -T fzfmenu -e fzfmenu", true)
+  hs.execute("open -na gritty --args -T fzfmenu -e fzfmenu", true)
 end)
 
 -- close window

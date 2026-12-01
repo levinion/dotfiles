@@ -28,8 +28,7 @@ vim.keymap.set("n", "<leader>pi", function()
   for _, p in ipairs(packs) do
     table.insert(items, string.format("%s %s %s", p.spec.name, p.active and "[active]" or "[inactive]", p.spec.src))
   end
-  local fzf = require("fzf-lua")
-  fzf.fzf_exec(items, { prompt = "Packs> " })
+  vim.ui.select(items, { prompt = "Packs> " }, function() end)
 end, { desc = "Pack info" })
 
 vim.keymap.set("n", "<leader>pl", function()
