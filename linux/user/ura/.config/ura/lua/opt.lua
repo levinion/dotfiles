@@ -1,2 +1,11 @@
-ura.opt.animation_duration = 200
-ura.opt.animation_fps = 120
+require("builtin.animation").setup()
+
+ura.animation.define("window-move", {
+  duration = 200,
+  easing = "out_cubic",
+})
+
+ura.animation.define("window-resize", {
+  duration = 200,
+  easing = "out_cubic",
+})
