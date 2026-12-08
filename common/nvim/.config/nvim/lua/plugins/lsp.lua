@@ -26,7 +26,12 @@ end, { desc = "Lsp Info" })
 vim.keymap.set("n", "<leader>cd", function()
   vim.diagnostic.open_float()
 end, { desc = "Code diagnostic" })
-vim.keymap.set("n", "<leader>ch", "<cmd>LspClangdSwitchSourceHeader<cr>", { desc = "Switch Source/Header (C/C++)" })
+vim.keymap.set("n", "<leader>ch", function()
+  for _, c in ipairs({ "LspCliceSwitchSourceHeader", "LspClangdSwitchSourceHeader" }) do
+    if vim.fn.exists(":" .. c) == 2 then return vim.cmd(c) end
+  end
+  vim.notify("No LSP here switches between source and header", vim.log.levels.WARN)
+end, { desc = "Switch Source/Header (C/C++)" })
 vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, { desc = "Code Action" })
 
 -- goto function
