@@ -85,7 +85,7 @@ export default function (ura) {
     if (win) win.setFullscreen(!win.fullscreen);
   });
   ura.registerKeybind("super+shift+f", () =>
-    ura.runCommand("layout.toggle-monocle")
+    ura.runCommand("layout.toggle", { name: "monocle" })
   );
   ura.registerKeybind("super+shift+m", () => focused()?.setTags([]));
 
@@ -93,7 +93,7 @@ export default function (ura) {
   const directions = { h: "left", j: "down", k: "up", l: "right" };
   for (const [key, direction] of Object.entries(directions)) {
     ura.registerKeybind(`super+${key}`, () =>
-      ura.runCommand(`layout.focus-${direction}`)
+      ura.runCommand(`layout.focus_${direction}`)
     );
   }
   ura.registerKeybind("super+left", () => ura.runCommand("layout.shrink"));
