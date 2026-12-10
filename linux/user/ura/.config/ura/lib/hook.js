@@ -24,7 +24,7 @@ export const floating = [
   { app_id: "btop", overlay: true },
 ];
 
-// Started once, as soon as the first output is available. This is the "ready"
+// Started once, as soon as the compositor is ready. This is the "ready"
 // hook from the Lua configuration; `otd-daemon` was dropped because it is not
 // part of the desktop set any more.
 //
@@ -84,8 +84,7 @@ export default function (ura) {
   };
   // Initial outputs are created before the configuration is loaded, so the
   // event alone is not enough; the timer covers startup and reloads.
-  ura.once("output.add", start);
-  ura.timer.after(800, start);
+  ura.on("compositor.ready", start);
 
   ura.on("output.resume", () => ura.spawn(["kanshictl", "reload"]));
 
