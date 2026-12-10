@@ -3,8 +3,8 @@
 // Mirrors the old lua/keymap.lua.
 //
 // Dropped during the migration:
-//   * `switch_tag_namespace` bindings (ctrl+alt+left/right, super+mouseside/
-//     mouseextra): tags are plain strings in 0.3, so namespaces are expressed
+//   * `switch_tag_namespace` bindings (ctrl+alt+left/right, super+mouse_side/
+//     mouse_extra): tags are plain strings in 0.3, so namespaces are expressed
 //     directly, e.g. `output.select(["web:1"])`.
 //   * the `waymium` launcher (super+s).
 //   * the second `super+b` registration from the old file (tag reset); the
@@ -100,16 +100,16 @@ export default function (ura) {
   ura.registerKeybind("super+right", () => ura.runCommand("layout.expand"));
 
   // tags
-  ura.registerKeybind(["ctrl+left", "super+wheelup"], () =>
+  ura.registerKeybind(["ctrl+left", "super+wheel_up"], () =>
     select_tag(ura, tag_index(ura.output.focused()) - 1)
   );
-  ura.registerKeybind(["ctrl+right", "super+wheeldown"], () =>
+  ura.registerKeybind(["ctrl+right", "super+wheel_down"], () =>
     select_tag(ura, tag_index(ura.output.focused()) + 1)
   );
-  ura.registerKeybind(["ctrl+shift+left", "super+shift+wheelup"], () =>
+  ura.registerKeybind(["ctrl+shift+left", "super+shift+wheel_up"], () =>
     move_focused_tag(ura, tag_index(ura.output.focused()) - 1)
   );
-  ura.registerKeybind(["ctrl+shift+right", "super+shift+wheeldown"], () =>
+  ura.registerKeybind(["ctrl+shift+right", "super+shift+wheel_down"], () =>
     move_focused_tag(ura, tag_index(ura.output.focused()) + 1)
   );
   for (let index = 1; index <= TAG_COUNT; index++) {
