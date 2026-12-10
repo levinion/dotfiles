@@ -1,0 +1,6 @@
+{
+  "plugins": [
+    "https://github.com/levinion/ura#dev:plugins/ura-layouts",
+    "https://github.com/levinion/ura#dev:plugins/ura-animations"
+  ]
+}

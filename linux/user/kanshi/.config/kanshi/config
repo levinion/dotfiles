@@ -3,3 +3,8 @@ profile {
   output DP-5 mode 3840x2160@119.879997Hz scale 2 position 0,0
 }
 
+
+# VM (UTM virtio-gpu) output
+profile {
+  output Virtual-1 enable position 0,0 scale 1
+}

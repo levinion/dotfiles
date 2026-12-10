@@ -22,18 +22,18 @@ background = true
 name = "ura-jumper"
 description = "Jump to any windows (only works on Ura WM)."
 prefix = "f "
-picker = "ura-cmd show-windows"
+picker = "ura cmd windows --json"
 format = "{app_id}  {title}  {tags}"
-runner = '''ura-shell -c "$(printf '%s' "$FZFMENU_ITEM" | jq -r '"ura.class.UraWindow:new(\(.id | tonumber)):activate()"')"'''
+runner = '''ura cmd focus "$(printf '%s' "$FZFMENU_ITEM" | jq -er '.id')"'''
 background = true
 
 [[plugins]]
 name = "ura-move"
 description = "Move any windows to the current workspace (only works on Ura WM)."
 prefix = "m "
-picker = '''tags=$(ura-shell -c 'print(ura.api.to_json(ura.class.UraOutput:current():tags()))') && ura-cmd show-windows | jq --argjson tags "$tags" '[.[] | select(.tags != $tags)]' '''
+picker = '''tags=$(ura eval -c 'import ura from "ura"; globalThis.__ura_eval_result = JSON.stringify(ura.output.focused().tags)') && ura cmd windows --json | jq --argjson tags "$tags" 'map(select((.tags | sort) != ($tags | sort)))' '''
 format = "{app_id}  {title}  {tags}"
-runner = '''ura-shell -c "$(printf '%s' "$FZFMENU_ITEM" | jq -r '"ura.class.UraWindow:new(\(.id | tonumber)):set_tags(ura.class.UraOutput:current():tags())"')"'''
+runner = '''id=$(printf '%s' "$FZFMENU_ITEM" | jq -er '.id') && ura eval -c "import ura from 'ura'; const win = ura.window.get($id); const out = ura.output.focused(); if (win && out) win.setTags(out.tags)"'''
 multiple = true
 background = true
 
@@ -41,9 +41,9 @@ background = true
 name = "ura-tag"
 description = "Enable or create new tags."
 prefix = "t "
-picker = '''ura-cmd show-windows | jq --arg tag "$FZFMENU_QUERY" '([.[].tags[]] + [$tag]) | unique | map({tag: .})' '''
+picker = '''ura cmd windows --json | jq --arg tag "$FZFMENU_QUERY" '([.[].tags[]] + [$tag]) | unique | map({tag: .})' '''
 format = "{tag}"
-runner = '''ura-shell -c "$(printf '%s' "$FZFMENU_ITEM" | jq -r '.tag | if test(":[0-9]+$") then . else . + ":1" end | @uri | [scan("%[0-9A-Fa-f]{2}|.") | if startswith("%") then "0x" + .[1:] else (explode[0] | tostring) end] | join(",") | "ura.class.UraOutput:current():set_tags({string.char(\(.))})"')"'''
+runner = '''tag=$(printf '%s' "$FZFMENU_ITEM" | jq -er '.tag') && case "$tag" in *:[0-9]*) ;; *) tag="$tag:1" ;; esac && ura eval -c "import ura from 'ura'; const out = ura.output.focused(); if (out) out.select(['$tag'])"'''
 dynamic = true
 background = true
 
