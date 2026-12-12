@@ -49,27 +49,27 @@ const autostart = [
 export default function (ura) {
   ura.log("ura: dotfiles configuration loaded");
 
-  for (const rule of FLOATING_RULES) {
-    ura.registerRule({
+  ura.registerRule(
+    FLOATING_RULES.map((rule) => ({
       ...rule,
       floating: true,
       center: true,
       focus: true,
-    });
-  }
+    })),
+  );
+
+  // Session-wide settings; applied on startup and re-applied on reload.
+  ura.env.set("DISPLAY", ":0");
+  ura.input.setKeyboard({ repeat_rate: 40, repeat_delay: 300 });
+  ura.cursor.setTheme("default", 18);
 
   let started = false;
   const start = () => {
     if (started) return;
     started = true;
     ura.log("ura hooks: starting session services");
-    ura.env.set("DISPLAY", ":0");
-    ura.input.setKeyboard({ repeat_rate: 40, repeat_delay: 300 });
-    ura.cursor.setTheme("default", 18);
-    ura.spawn(["sh", "-c", autostart]);
+    ura.shell(autostart);
   };
-  // Initial outputs are created before the configuration is loaded, so the
-  // event alone is not enough; the timer covers startup and reloads.
   ura.on("compositor.ready", start);
 
   ura.on("output.resume", () => ura.spawn(["kanshictl", "reload"]));
