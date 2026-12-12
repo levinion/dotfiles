@@ -2,13 +2,10 @@
 
 // Mirrors the old lua/keymap.lua.
 //
-// Dropped during the migration:
-//   * `switch_tag_namespace` bindings (ctrl+alt+left/right, super+mouse_side/
-//     mouse_extra): tags are plain strings in 0.3, so namespaces are expressed
-//     directly, e.g. `output.select(["web:1"])`.
-//   * the `waymium` launcher (super+s).
-//   * the second `super+b` registration from the old file (tag reset); the
-//     browser binding below is the one that stayed.
+// Intentional divergences from the Lua original:
+//   * the `waymium` launcher (super+s) is gone -- not part of the desktop set.
+//   * the second `super+b` registration from the old file (tag reset) was
+//     a near no-op re-selecting the active tag; the browser binding stays.
 
 const TAG_COUNT = 10;
 
@@ -18,40 +15,32 @@ const TAG_COUNT = 10;
  */
 const shell = (ura, command) => ura.spawn(["sh", "-c", command]);
 
-/**
- * @param {import("ura").OutputHandle | null} output
- */
-function tag_index(output) {
-  const tag = output?.tags?.[0] ?? ":1";
-  const match = /:(\d+)$/.exec(tag);
-  return match ? Number(match[1]) : 1;
-}
-
 /** @param {number} index */
 function wrap(index) {
   return ((index - 1 + TAG_COUNT) % TAG_COUNT) + 1;
 }
 
 /**
+ * Shift the focused window to the next/previous index within its
+ * current tag namespace (wrapping 1..TAG_COUNT, like the Lua config).
  * @param {import("ura").ExtensionAPI} ura
- * @param {number} index
+ * @param {number} delta
  */
-function select_tag(ura, index) {
-  ura.output.focused()?.select([String(wrap(index))]);
+function shift_window_tag(ura, delta) {
+  const win = ura.window.focused();
+  if (!win)
+    return;
+  const parsed = ura.tag.parse(win.tags[0] ?? ":1");
+  const ns = parsed?.namespace ?? "";
+  const index = parsed?.index ?? 1;
+  win.setTags([ura.tag.format(ns, wrap(index + delta))]);
 }
 
 /**
  * @param {import("ura").ExtensionAPI} ura
- * @param {number} index
+ * @param {import("ura/layouts").LayoutsController} layout
  */
-function move_focused_tag(ura, index) {
-  ura.window.focused()?.setTags([String(wrap(index))]);
-}
-
-/**
- * @param {import("ura").ExtensionAPI} ura
- */
-export default function (ura) {
+export default function (ura, layout) {
   const focused = () => ura.window.focused();
 
   // applications
@@ -76,45 +65,45 @@ export default function (ura) {
 
   // windows
   ura.registerKeybind("super+q", () => focused()?.close());
-  ura.registerKeybind("alt+space", () => {
-    const win = focused();
-    if (win) win.setFloating(!win.floating);
-  });
-  ura.registerKeybind("super+f", () => {
-    const win = focused();
-    if (win) win.setFullscreen(!win.fullscreen);
-  });
-  ura.registerKeybind("super+shift+f", () =>
-    ura.runCommand("layout.toggle", { name: "monocle" })
-  );
+  ura.registerKeybind("alt+space", () => focused()?.toggleFloating());
+  ura.registerKeybind("super+f", () => focused()?.toggleFullscreen());
+  ura.registerKeybind("super+shift+f", () => layout.toggle("monocle"));
   ura.registerKeybind("super+shift+m", () => focused()?.setTags([]));
 
   // layout
+  /** @type {Record<string, import("ura/layouts").FocusDirection>} */
   const directions = { h: "left", j: "down", k: "up", l: "right" };
   for (const [key, direction] of Object.entries(directions)) {
-    ura.registerKeybind(`super+${key}`, () =>
-      ura.runCommand(`layout.focus_${direction}`)
-    );
+    ura.registerKeybind(`super+${key}`, () => layout.focus(direction));
   }
-  ura.registerKeybind("super+left", () => ura.runCommand("layout.shrink"));
-  ura.registerKeybind("super+right", () => ura.runCommand("layout.expand"));
+  ura.registerKeybind("super+left", () => layout.shrink(0.1));
+  ura.registerKeybind("super+right", () => layout.expand(0.1));
 
-  // tags
+  // tags (native navigation: index steps stay in the current
+  // namespace; namespace switching cycles the namespaces in use)
   ura.registerKeybind(["ctrl+left", "super+wheel_up"], () =>
-    select_tag(ura, tag_index(ura.output.focused()) - 1)
+    ura.output.focused()?.prevIndex(1)
   );
   ura.registerKeybind(["ctrl+right", "super+wheel_down"], () =>
-    select_tag(ura, tag_index(ura.output.focused()) + 1)
+    ura.output.focused()?.nextIndex(1)
   );
   ura.registerKeybind(["ctrl+shift+left", "super+shift+wheel_up"], () =>
-    move_focused_tag(ura, tag_index(ura.output.focused()) - 1)
+    shift_window_tag(ura, -1)
   );
   ura.registerKeybind(["ctrl+shift+right", "super+shift+wheel_down"], () =>
-    move_focused_tag(ura, tag_index(ura.output.focused()) + 1)
+    shift_window_tag(ura, 1)
+  );
+  ura.registerKeybind(["ctrl+alt+left", "super+mouse_side"], () =>
+    ura.output.focused()?.prevNamespace()
+  );
+  ura.registerKeybind(["ctrl+alt+right", "super+mouse_extra"], () =>
+    ura.output.focused()?.nextNamespace()
   );
   for (let index = 1; index <= TAG_COUNT; index++) {
     const key = index === TAG_COUNT ? "0" : String(index);
-    ura.registerKeybind(`super+${key}`, () => select_tag(ura, index));
+    ura.registerKeybind(`super+${key}`, () =>
+      ura.output.focused()?.selectNamespace("", index)
+    );
   }
 
   // screenshots

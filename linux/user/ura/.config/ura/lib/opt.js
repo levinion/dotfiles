@@ -13,9 +13,10 @@ export const easing = easings.easeOutCubic;
  * @param {import("ura").ExtensionAPI} ura
  */
 export default function (ura) {
-  ura.use(tiling, {
+  const layout = ura.use(tiling, {
     inner: 10,
     outer: 10,
   });
   ura.use(animations, { duration, easing });
+  return layout;
 }
