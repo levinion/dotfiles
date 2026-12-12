@@ -69,7 +69,10 @@ export default function (ura, layout) {
     "super+ctrl+shift+3": () => ura.shell("dms screenshot full --no-file"),
     "super+ctrl+shift+4": () =>
       ura.shell("dms screenshot region --no-confirm --no-file"),
-    "super+shift+o": () => ura.spawn("screencapture"),
+    "super+shift+o": () =>
+      ura.shell(
+        'pkill -SIGINT -x wf-recorder || (mkdir -p ~/Videos/wf-recorder && wf-recorder -a -m matroska -f /dev/stdout -y | ffmpeg -i - -c copy -y ~/Videos/wf-recorder/"$(date +%Y-%m-%d-%H_%M_%S)".mp4)',
+      ),
 
     // media
     XF86AudioRaiseVolume: () =>

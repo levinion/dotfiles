@@ -10,7 +10,7 @@ zle -N cursor-goto-left
 bindkey -a gh cursor-goto-left
 
 cursor-goto-right() {
-  CURSOR=$(echo "$BUFFER" | wc -m)
+  CURSOR=${#BUFFER}
 }
 
 zle -N cursor-goto-right
@@ -26,7 +26,7 @@ zle -N enter-insert-mode
 
 enter-normal-mode() {
   echo -en '\e[2 q'
- [[ $(uname) == "Linux" ]] && fcitx5-remote -c
+ [[ $OSTYPE == linux* ]] && fcitx5-remote -c
 }
 
 zle -N enter-normal-mode
@@ -48,7 +48,11 @@ precmd_functions+=(enter-insert-mode)
 
 # vi-yank
 vi-yank-whole-line-to-clipboard() {
-  echo $BUFFER | xclip -sel clip
+  if [[ $OSTYPE == linux* ]]; then
+    print -r -- "$BUFFER" | wl-copy
+  elif [[ $OSTYPE == darwin* ]]; then
+    print -r -- "$BUFFER" | pbcopy
+  fi
 }
 
 zle -N vi-yank-whole-line-to-clipboard

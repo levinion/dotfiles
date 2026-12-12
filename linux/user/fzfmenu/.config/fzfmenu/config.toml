@@ -43,7 +43,7 @@ description = "Enable or create new tags."
 prefix = "t "
 picker = '''ura cmd windows --json | jq --arg tag "$FZFMENU_QUERY" '([.[].tags[]] + [$tag]) | unique | map({tag: .})' '''
 format = "{tag}"
-runner = '''tag=$(printf '%s' "$FZFMENU_ITEM" | jq -er '.tag') && case "$tag" in *:[0-9]*) ;; *) tag="$tag:1" ;; esac && ura eval -c "import ura from 'ura'; const out = ura.output.focused(); if (out) out.select(['$tag'])"'''
+runner = '''tag=$(printf '%s' "$FZFMENU_ITEM" | jq -er '.tag') && case "$tag" in *:[0-9]*) ;; *) tag="$tag:1" ;; esac && TAG="$tag" ura eval -c "import ura from 'ura'; const out = ura.output.focused(); if (out) out.setTags([ura.env.get('TAG')])"'''
 dynamic = true
 background = true
 

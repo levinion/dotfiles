@@ -48,5 +48,3 @@ alias nv-smooth-motion="env NVPRESENT_ENABLE_SMOOTH_MOTION=1"
 exists foot && {
   alias fork='foot -D $(pwd) > /dev/null 2>&1 & disown'
 }
-
-exists pikaur && alias pa=pikaur

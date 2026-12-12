@@ -1,0 +1,23 @@
+#!/usr/bin/env python3
+
+import os
+import sys
+
+
+def main():
+    argv = sys.argv
+    target = os.path.abspath(os.getcwd() if len(argv) == 1 else argv[-1])
+    flags = argv[1:-1]
+    editor = os.environ["EDITOR"].split()
+    writable = (
+        not os.path.exists(target)
+        and os.access(os.path.dirname(target), os.W_OK)
+    ) or os.access(target, os.W_OK)
+    if writable:
+        os.execvp(editor[0], editor + flags + [target])
+    else:
+        os.execvp("sudo", ["sudo", "-E"] + editor + flags + [target])
+
+
+if __name__ == "__main__":
+    main()

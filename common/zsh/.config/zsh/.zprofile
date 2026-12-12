@@ -2,20 +2,10 @@ export EDITOR=nvim
 export DIFFPROG='nvim -d'
 
 export BROWSER="firefox-nightly"
-pacman -Qq sccache >/dev/null 2>&1 && export RUSTC_WRAPPER=sccache
+(( $+commands[sccache] )) && export RUSTC_WRAPPER=sccache
 
-if [[ "$XDG_SESSION_TYPE" = "x11" ]]; then
-  export GTK_IM_MODULE=fcitx
-  export QT_IM_MODULE=fcitx
-  export GDK_DPI_SCALE=1
-  export GDK_SCALE=2
-  export XCURSOR_SIZE=32
-  export QT_AUTO_SCREEN_SCALE_FACTOR=2
-  export QT_ENABLE_HIGHDPI_SCALING=0
-  export QT_SCALE_FACTOR=2
-fi
 
-if [[ "$XDG_SESSION_TYPE" = "wayland" ]]; then
+if [[ $OSTYPE == linux* ]]; then
   export QT_IM_MODULE=fcitx
   export QT_IM_MODULES="wayland;fcitx;ibus"
   export GDK_DPI_SCALE=1
@@ -33,30 +23,34 @@ if [[ $(uname) == "Darwin" ]]; then
   export VK_DRIVER_FILES="/opt/homebrew/opt/mesa/share/vulkan/icd.d/kosmickrisp_mesa_icd.aarch64.json"
 fi
 
-# use portal instead of gtk-native filechooser
-export GTK_USE_PORTAL=1
+if [[ $OSTYPE == linux* ]]; then
+  # use portal instead of gtk-native filechooser
+  export GTK_USE_PORTAL=1
 
-export QT_STYLE_OVERRIDE=kvantum
-export QT_QPA_PLATFORMTHEME=qt6ct
+  export QT_STYLE_OVERRIDE=kvantum
+  export QT_QPA_PLATFORMTHEME=qt6ct
 
-export XMODIFIERS="@im=fcitx"
-export XIM=fcitx
-export XIM_PROGRAM=fcitx
-export SDL_IM_MODULE=fcitx
-export INPUT_METHOD=fcitx
-export GLFW_IM_MODULE=ibus
+  export XMODIFIERS="@im=fcitx"
+  export XIM=fcitx
+  export XIM_PROGRAM=fcitx
+  export SDL_IM_MODULE=fcitx
+  export INPUT_METHOD=fcitx
+  export GLFW_IM_MODULE=ibus
 
-# disable csd for firefox
-# or manually set that by Customize toolbar > Title Bar > True
-export MOZ_GTK_TITLEBAR_DECORATION=system
+  # disable csd for firefox
+  # or manually set that by Customize toolbar > Title Bar > True
+  export MOZ_GTK_TITLEBAR_DECORATION=system
 
-# disable safe mode when launching app with alt
-export MOZ_DISABLE_SAFE_MODE_KEY=1
+  # disable safe mode when launching app with alt
+  export MOZ_DISABLE_SAFE_MODE_KEY=1
 
-# firefox nvidia vaapi
-export MOZ_DISABLE_RDD_SANDBOX=1
-export LIBVA_DRIVER_NAME=nvidia
-export __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/10_nvidia.json
+  # firefox nvidia vaapi
+  export MOZ_DISABLE_RDD_SANDBOX=1
+  if [[ -f /usr/share/glvnd/egl_vendor.d/10_nvidia.json ]]; then
+    export LIBVA_DRIVER_NAME=nvidia
+    export __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/10_nvidia.json
+  fi
+fi
 
 export FZF_DEFAULT_OPTS="\
 --border=rounded \

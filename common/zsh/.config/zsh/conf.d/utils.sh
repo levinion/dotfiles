@@ -10,18 +10,14 @@ exists fd && j() {
 
 exists atuin && h() {
   local cmd="$(atuin search "$@" --cmd-only | fzf)"
-  zsh-eval $cmd
+  [[ -n "$cmd" ]] && print -rz -- "$cmd"
 }
 
 zsh-reload() {
   source $ZDOTDIR/.zprofile
   source $ZDOTDIR/.zshrc
-  echo "soruce $ZDOTDIR/.zprofile"
+  echo "source $ZDOTDIR/.zprofile"
   echo "source $ZDOTDIR/.zshrc"
-}
-
-exists xset && standby() {
-  xset dpms force standby
 }
 
 exists fzf && fkill() {
@@ -59,14 +55,6 @@ exists yt-dlp && yt-dlp-m4a() {
 
 exists obs && obs() {
   run obs --minimize-to-tray --disable-shutdown-check
-}
-
-exists pikaur && pikaur() {
-  if [ $# -eq 0 ]; then
-    command pikaur -Syu
-  else
-    command pikaur "$@"
-  fi
 }
 
 exists yazi && function yazi() {

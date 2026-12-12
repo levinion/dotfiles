@@ -15,10 +15,6 @@ exists() {
   type "$@" >/dev/null 2>&1
 }
 
-exists-package() {
-  pacman -Qq "$@" >/dev/null 2>&1
-}
-
 zsh-load-plugin p10k
 zsh-load-plugin autosuggestions
 zsh-load-plugin completion
@@ -27,7 +23,7 @@ exists zoxide && zsh-load-plugin zoxide
 exists nono && zsh-load-plugin nono
 zsh-load-plugin fzf-tab
 zsh-load-plugin vim-mode
-exists-package zsh-history-substring-search && zsh-load-plugin history-substring-search
+zsh-load-plugin history-substring-search
 exists direnv && zsh-load-plugin direnv
 exists zsh-patina && zsh-load-plugin zsh-patina
 
