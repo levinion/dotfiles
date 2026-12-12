@@ -1,14 +1,5 @@
 #!/bin/sh
-# Ura session wrapper.
-#
-# Ura 0.3 has no `set_env()` in the script API, so the environment that used to
-# be set from lua/hook.lua lives here instead:
-#
-#   ura.hook "prepare"  -> exported below
-#   ura.hook "ready"    -> autostart in ~/.config/ura/lib/hook.js
-#
-# The Nvidia-only variables from the old dotfiles (LIBVA_DRIVER_NAME,
-# __GLX_VENDOR_LIBRARY_NAME) are intentionally not set here.
+# Ura session wrapper: session environment for the compositor process.
 
 export XDG_CURRENT_DESKTOP=ura
 export XDG_SESSION_TYPE=wayland
@@ -26,10 +17,6 @@ if [ -z "$XDG_RUNTIME_DIR" ] || [ ! -d "$XDG_RUNTIME_DIR" ]; then
     install -d -m 700 "$XDG_RUNTIME_DIR"
   fi
 fi
-
-# Marker used by ~/.config/ura/lib/hook.js so the session services are only
-# started once per compositor process (ura re-runs init.js on reload).
-export URA_SESSION_MARKER="$XDG_RUNTIME_DIR/ura-autostart.$$"
 
 case ":$PATH:" in
   *":$HOME/.local/bin:"*) ;;
