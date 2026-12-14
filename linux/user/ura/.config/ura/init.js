@@ -1,6 +1,6 @@
 // @ts-check
 
-import animations, { easings } from "ura/animations";
+import animations from "ura/animations";
 import layouts from "ura/layouts";
 import keybinds from "./lib/keybinds.js";
 import rules from "./lib/rules.js";
@@ -8,7 +8,7 @@ import rules from "./lib/rules.js";
 /** @param {import("ura").ExtensionAPI} ura */
 export default function (ura) {
   const layout = ura.use(layouts, { inner: 10, outer: 10 });
-  ura.use(animations, { duration: 200, easing: easings.easeOutCubic });
+  ura.use(animations, { duration: 200, easing: ura.animation.easings.easeOutCubic });
 
   ura.env.set("DISPLAY", ":0");
   ura.input.setKeyboard({ repeat_rate: 40, repeat_delay: 300 });

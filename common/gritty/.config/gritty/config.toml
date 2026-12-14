@@ -31,4 +31,4 @@ padding = 8
 font = { dpi = 72 }
 
 [platform.linux]
-font = { dpi = 96 }
+font = { size = 12, dpi = 96 }
