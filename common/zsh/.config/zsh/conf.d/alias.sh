@@ -8,7 +8,6 @@ exists eza && {
   alias ll="eza -l"
   alias tree="eza -T"
 }
-exists rg && alias grep=rg
 exists fd && alias fd="fd --absolute-path -E /snapshots"
 exists gdb && alias gdb="gdb -q"
 

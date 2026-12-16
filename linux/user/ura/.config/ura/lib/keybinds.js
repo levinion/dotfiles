@@ -89,5 +89,20 @@ export default function (ura, layout) {
 			ura.spawn(["dms", "ipc", "call", "brightness", "increment", "5", ""]),
 		XF86MonBrightnessDown: () =>
 			ura.spawn(["dms", "ipc", "call", "brightness", "decrement", "5", ""]),
+
+		"super+mouse_left": () => {
+			const win = ura.window.atCursor();
+			if (win?.floating) {
+				win.focus();
+				win.beginMove();
+			}
+		},
+		"super+mouse_right": () => {
+			const win = ura.window.atCursor();
+			if (win?.floating) {
+				win.focus();
+				win.beginResize();
+			}
+		},
 	});
 }
